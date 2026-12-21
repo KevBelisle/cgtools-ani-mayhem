@@ -12,6 +12,7 @@ import { ReactNode, useNavigate } from "@tanstack/react-router";
 import { memo, useCallback, useContext } from "react";
 import { LuFilter } from "react-icons/lu";
 import { DisplaySelect } from "../search/display-select";
+import { LoadMore } from "../search/load-more";
 import { OrderSelect } from "../search/sort-select";
 import { SearchFilterContext } from "../ui/advanced-filters-provider";
 import { DisplayContext } from "../ui/display-provider";
@@ -45,10 +46,14 @@ export const CardSearch = ({
   query,
   setQuery,
   cards,
+  totalCards,
+  onLoadMore,
 }: {
   query: string;
   setQuery: (query: string) => void;
   cards: GameCard[];
+  totalCards: number;
+  onLoadMore: () => void;
 }) => {
   const [displayOption] = useContext(DisplayContext);
 
@@ -112,6 +117,11 @@ export const CardSearch = ({
       <SimpleGrid gap="6" minChildWidth={displayOption.minWidth ?? "450px"}>
         <MemoizedCardResults cards={cards} />
       </SimpleGrid>
+      <LoadMore
+        shown={cards.length}
+        total={totalCards}
+        onLoadMore={onLoadMore}
+      />
     </Container>
   );
 };

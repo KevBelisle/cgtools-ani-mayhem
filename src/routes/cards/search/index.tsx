@@ -1,18 +1,38 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
 import { CardSearch } from "@/components/pages/card-search";
-import { lotrCardFromCardBaseQuery } from "@/game-specific/animayhem-schema";
+import { PAGE_SIZE, useLoadMore } from "@/components/search/use-load-more";
+import {
+  Card,
+  lotrCardFromCardBaseQuery,
+} from "@/game-specific/animayhem-schema";
 import {
   cardBaseQuery,
   CardBaseQueryResult,
 } from "@/game-specific/database-schema";
 import execCompiledQuery from "@/sqljs/exec-compiled-query";
+import { SqljsDbContext } from "@/sqljs/sqljs-provider";
 import { sql } from "kysely";
-import { useState } from "react";
+import { useCallback, useContext, useState } from "react";
+import type { Database } from "sql.js";
 
 type TitleSearch = {
   query: string;
 };
+
+// Loads the full details of the given cards, in the same order
+function loadCards(ids: string[], db: Database): Card[] {
+  const compiledQuery = cardBaseQuery.where("c.ImageFile", "in", ids).compile();
+  const queryResults = execCompiledQuery(compiledQuery, db);
+
+  const cardsById = new Map(
+    (queryResults as CardBaseQueryResult[])
+      .map(lotrCardFromCardBaseQuery)
+      .map((card) => [card.ImageFile, card]),
+  );
+
+  return ids.map((id) => cardsById.get(id)!);
+}
 
 export const Route = createFileRoute("/cards/search/")({
   component: CardSearchRouteComponent,
@@ -69,16 +89,20 @@ export const Route = createFileRoute("/cards/search/")({
       );
     }
 
-    const compiledQuery = filteredQuery.limit(30).compile();
+    // Only fetch the ids of all the matches: card details are loaded one page
+    // at a time, which keeps searches fast on large databases
+    const compiledQuery = filteredQuery
+      .clearSelect()
+      .select("c.ImageFile as id")
+      .compile();
 
-    const queryResults = execCompiledQuery(
-      compiledQuery,
-      context.sqljsDbContext.sqljsDb!,
-    );
+    const db = context.sqljsDbContext.sqljsDb!;
+    const cardIds = execCompiledQuery(compiledQuery, db).map(({ id }) => id);
 
-    return (queryResults as CardBaseQueryResult[]).map(
-      lotrCardFromCardBaseQuery,
-    );
+    return {
+      cardIds,
+      firstPage: loadCards(cardIds.slice(0, PAGE_SIZE), db),
+    };
   },
 });
 
@@ -93,7 +117,13 @@ function debounce(fn: Function, ms = 300) {
 function CardSearchRouteComponent() {
   const { query: urlQuery } = Route.useSearch();
   const [query, setQuery] = useState(urlQuery);
-  const cards = Route.useLoaderData();
+  const { cardIds, firstPage } = Route.useLoaderData();
+  const { sqljsDb } = useContext(SqljsDbContext);
+  const { items: cards, loadMore } = useLoadMore(
+    cardIds,
+    firstPage,
+    useCallback((ids: string[]) => loadCards(ids, sqljsDb!), [sqljsDb]),
+  );
   const navigate = useNavigate({ from: Route.fullPath });
 
   const debouncedNavigate = debounce(navigate, 300);
@@ -112,7 +142,13 @@ function CardSearchRouteComponent() {
 
   return (
     <>
-      <CardSearch query={query} setQuery={rawSetQuery} cards={cards} />
+      <CardSearch
+        query={query}
+        setQuery={rawSetQuery}
+        cards={cards}
+        totalCards={cardIds.length}
+        onLoadMore={loadMore}
+      />
     </>
   );
 }

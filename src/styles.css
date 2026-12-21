@@ -19,9 +19,15 @@ body {
 }
 
 @media print {
+  html {
+    /* The app forces dark mode, which Safari and all iOS browsers would
+       otherwise use as the paper color. !important beats its inline style. */
+    color-scheme: light !important;
+  }
+
   html,
   body {
-    background: none;
+    background: white;
   }
 
   #app {

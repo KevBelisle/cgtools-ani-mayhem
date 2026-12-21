@@ -5,26 +5,20 @@ import {
   Select,
   Text,
   useSelectContext,
-  type IconButtonProps,
 } from "@chakra-ui/react";
 import { useRouter } from "@tanstack/react-router";
 import { useCallback, useContext, useMemo } from "react";
 
-import type { DisplayOptionType } from "@/game-specific/display-options";
+import { displayOptions } from "@/game-specific/display-options";
 import { DisplayContext } from "../ui/display-provider";
 
-function SelectTrigger({
-  displayOption,
-  showLabel,
-  ...props
-}: { displayOption: DisplayOptionType; showLabel: boolean } & IconButtonProps) {
+function SelectTrigger() {
   const select = useSelectContext();
-  const Icon = displayOption.icon;
+  const Icon = displayOptions[parseInt(select.value[0])].icon;
 
   return (
     <IconButton
       size="lg"
-      px={showLabel ? 3 : 0}
       borderColor="sand.500"
       borderWidth={2}
       background="sand.100"
@@ -35,19 +29,14 @@ function SelectTrigger({
       borderRadius={0}
       borderRightRadius={4}
       {...select.getTriggerProps()}
-      {...props}
     >
-      <Icon /> {showLabel ? displayOption.name : null}
+      <Icon />
     </IconButton>
   );
 }
 
-export function DisplaySelect({
-  showLabel = false,
-  ...props
-}: { showLabel?: boolean } & IconButtonProps) {
-  const [displayOption, setDisplayOption, displayOptions] =
-    useContext(DisplayContext);
+export function DisplaySelect() {
+  const [displayOption, setDisplayOption] = useContext(DisplayContext);
   const router = useRouter();
 
   const onValueChange = useCallback(
@@ -55,7 +44,7 @@ export function DisplaySelect({
       setDisplayOption(displayOptions[parseInt(e.value[0])]);
       //router.invalidate();
     },
-    [setDisplayOption, displayOptions, router],
+    [setDisplayOption, router],
   );
 
   const displayOptionsCollection = useMemo(
@@ -85,11 +74,7 @@ export function DisplaySelect({
     >
       <Select.HiddenSelect />
       <Select.Control>
-        <SelectTrigger
-          displayOption={displayOption}
-          showLabel={showLabel}
-          {...props}
-        />
+        <SelectTrigger />
       </Select.Control>
       <Portal>
         <Select.Positioner>

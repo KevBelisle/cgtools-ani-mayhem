@@ -22,6 +22,8 @@ function SelectTrigger() {
       background="sand.100"
       variant="subtle"
       color="night.900"
+      _hover={{ background: "sand.200" }}
+      _expanded={{ background: "sand.200" }}
       borderRadius={0}
       {...select.getTriggerProps()}
     >

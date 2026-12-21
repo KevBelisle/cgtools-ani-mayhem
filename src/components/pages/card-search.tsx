@@ -88,6 +88,7 @@ export const CardSearch = ({
             background="sand.100"
             variant="subtle"
             color="night.900"
+            _hover={{ background: "sand.200" }}
             borderRadius={0}
             onClick={() =>
               navigate({ to: "/cards/search/advanced", search: { query } })

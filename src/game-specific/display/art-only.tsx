@@ -33,7 +33,7 @@ export const CardImages = memo(({ card }: { card: GameCard }) => {
       break;
   }
 
-  const navigate = useNavigate({ from: "/cards/search" });
+  const navigate = useNavigate();
   const handleClick = useCallback(() => {
     navigate({ to: "/cards/$card", params: { card: card.ImageFile } });
   }, [card.ImageFile, navigate]);
@@ -43,6 +43,7 @@ export const CardImages = memo(({ card }: { card: GameCard }) => {
       <Image
         src={`https://raw.githubusercontent.com/wishmstr/Ani-Mayhem/refs/heads/main/sets/setimages/${card.Set.replace(" ", "_")}/${card.ImageFile}.jpg`}
         alt={card.Name}
+        loading="lazy"
         bg={"night.800"}
         width={width}
         height={height}

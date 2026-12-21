@@ -16,6 +16,7 @@ export default function NavBar() {
         borderBottomWidth={"1px"}
         background="night.900"
         color="white"
+        _print={{ display: "none" }}
       >
         <HStack justifyContent={"space-between"} py={2}>
           <VStack alignItems={"flex-start"} gap={0}>
@@ -26,7 +27,7 @@ export default function NavBar() {
               </Heading>
             </Link>
           </VStack>
-          <HStack gap={8}>
+          <HStack gap={4}>
             <CustomButtonLink
               to="/cards/search"
               search={{ query: "" }}
@@ -35,6 +36,14 @@ export default function NavBar() {
               preload={"intent"}
             >
               Card Search
+            </CustomButtonLink>
+            <CustomButtonLink
+              to="/sets"
+              size="xs"
+              variant={"surface"}
+              preload={"intent"}
+            >
+              Card Sets
             </CustomButtonLink>
             <ReloadPrompt />
           </HStack>

@@ -5,20 +5,29 @@ import {
   Select,
   Text,
   useSelectContext,
+  type IconButtonProps,
 } from "@chakra-ui/react";
 import { useRouter } from "@tanstack/react-router";
 import { useCallback, useContext, useMemo } from "react";
 
-import { displayOptions } from "@/game-specific/display-options";
+import {
+  displayOptions,
+  type DisplayOptionType,
+} from "@/game-specific/display-options";
 import { DisplayContext } from "../ui/display-provider";
 
-function SelectTrigger() {
+function SelectTrigger({
+  displayOption,
+  showLabel,
+  ...props
+}: { displayOption: DisplayOptionType; showLabel: boolean } & IconButtonProps) {
   const select = useSelectContext();
-  const Icon = displayOptions[parseInt(select.value[0])].icon;
+  const Icon = displayOption.icon;
 
   return (
     <IconButton
       size="lg"
+      px={showLabel ? 3 : 0}
       borderColor="sand.500"
       borderWidth={2}
       background="sand.100"
@@ -29,13 +38,17 @@ function SelectTrigger() {
       borderRadius={0}
       borderRightRadius={4}
       {...select.getTriggerProps()}
+      {...props}
     >
-      <Icon />
+      <Icon /> {showLabel ? displayOption.name : null}
     </IconButton>
   );
 }
 
-export function DisplaySelect() {
+export function DisplaySelect({
+  showLabel = false,
+  ...props
+}: { showLabel?: boolean } & IconButtonProps) {
   const [displayOption, setDisplayOption] = useContext(DisplayContext);
   const router = useRouter();
 
@@ -74,7 +87,11 @@ export function DisplaySelect() {
     >
       <Select.HiddenSelect />
       <Select.Control>
-        <SelectTrigger />
+        <SelectTrigger
+          displayOption={displayOption}
+          showLabel={showLabel}
+          {...props}
+        />
       </Select.Control>
       <Portal>
         <Select.Positioner>

@@ -11,17 +11,45 @@
 // Import Routes
 
 import { Route as rootRoute } from './routes/__root'
+import { Route as SetsRouteImport } from './routes/sets/route'
 import { Route as IndexImport } from './routes/index'
+import { Route as SetsIndexImport } from './routes/sets/index'
+import { Route as SetsPromosImport } from './routes/sets/promos'
+import { Route as SetsSetImport } from './routes/sets/$set'
 import { Route as CardsCardImport } from './routes/cards/$card'
 import { Route as CardsSearchIndexImport } from './routes/cards/search/index'
 import { Route as CardsSearchAdvancedImport } from './routes/cards/search/advanced'
 
 // Create/Update Routes
 
+const SetsRouteRoute = SetsRouteImport.update({
+  id: '/sets',
+  path: '/sets',
+  getParentRoute: () => rootRoute,
+} as any)
+
 const IndexRoute = IndexImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRoute,
+} as any)
+
+const SetsIndexRoute = SetsIndexImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SetsRouteRoute,
+} as any)
+
+const SetsPromosRoute = SetsPromosImport.update({
+  id: '/promos',
+  path: '/promos',
+  getParentRoute: () => SetsRouteRoute,
+} as any)
+
+const SetsSetRoute = SetsSetImport.update({
+  id: '/$set',
+  path: '/$set',
+  getParentRoute: () => SetsRouteRoute,
 } as any)
 
 const CardsCardRoute = CardsCardImport.update({
@@ -53,12 +81,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexImport
       parentRoute: typeof rootRoute
     }
+    '/sets': {
+      id: '/sets'
+      path: '/sets'
+      fullPath: '/sets'
+      preLoaderRoute: typeof SetsRouteImport
+      parentRoute: typeof rootRoute
+    }
     '/cards/$card': {
       id: '/cards/$card'
       path: '/cards/$card'
       fullPath: '/cards/$card'
       preLoaderRoute: typeof CardsCardImport
       parentRoute: typeof rootRoute
+    }
+    '/sets/$set': {
+      id: '/sets/$set'
+      path: '/$set'
+      fullPath: '/sets/$set'
+      preLoaderRoute: typeof SetsSetImport
+      parentRoute: typeof SetsRouteImport
+    }
+    '/sets/promos': {
+      id: '/sets/promos'
+      path: '/promos'
+      fullPath: '/sets/promos'
+      preLoaderRoute: typeof SetsPromosImport
+      parentRoute: typeof SetsRouteImport
+    }
+    '/sets/': {
+      id: '/sets/'
+      path: '/'
+      fullPath: '/sets/'
+      preLoaderRoute: typeof SetsIndexImport
+      parentRoute: typeof SetsRouteImport
     }
     '/cards/search/advanced': {
       id: '/cards/search/advanced'
@@ -79,9 +135,29 @@ declare module '@tanstack/react-router' {
 
 // Create and export the route tree
 
+interface SetsRouteRouteChildren {
+  SetsSetRoute: typeof SetsSetRoute
+  SetsPromosRoute: typeof SetsPromosRoute
+  SetsIndexRoute: typeof SetsIndexRoute
+}
+
+const SetsRouteRouteChildren: SetsRouteRouteChildren = {
+  SetsSetRoute: SetsSetRoute,
+  SetsPromosRoute: SetsPromosRoute,
+  SetsIndexRoute: SetsIndexRoute,
+}
+
+const SetsRouteRouteWithChildren = SetsRouteRoute._addFileChildren(
+  SetsRouteRouteChildren,
+)
+
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/sets': typeof SetsRouteRouteWithChildren
   '/cards/$card': typeof CardsCardRoute
+  '/sets/$set': typeof SetsSetRoute
+  '/sets/promos': typeof SetsPromosRoute
+  '/sets/': typeof SetsIndexRoute
   '/cards/search/advanced': typeof CardsSearchAdvancedRoute
   '/cards/search': typeof CardsSearchIndexRoute
 }
@@ -89,6 +165,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/cards/$card': typeof CardsCardRoute
+  '/sets/$set': typeof SetsSetRoute
+  '/sets/promos': typeof SetsPromosRoute
+  '/sets': typeof SetsIndexRoute
   '/cards/search/advanced': typeof CardsSearchAdvancedRoute
   '/cards/search': typeof CardsSearchIndexRoute
 }
@@ -96,20 +175,43 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRoute
   '/': typeof IndexRoute
+  '/sets': typeof SetsRouteRouteWithChildren
   '/cards/$card': typeof CardsCardRoute
+  '/sets/$set': typeof SetsSetRoute
+  '/sets/promos': typeof SetsPromosRoute
+  '/sets/': typeof SetsIndexRoute
   '/cards/search/advanced': typeof CardsSearchAdvancedRoute
   '/cards/search/': typeof CardsSearchIndexRoute
 }
 
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/cards/$card' | '/cards/search/advanced' | '/cards/search'
+  fullPaths:
+    | '/'
+    | '/sets'
+    | '/cards/$card'
+    | '/sets/$set'
+    | '/sets/promos'
+    | '/sets/'
+    | '/cards/search/advanced'
+    | '/cards/search'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/cards/$card' | '/cards/search/advanced' | '/cards/search'
+  to:
+    | '/'
+    | '/cards/$card'
+    | '/sets/$set'
+    | '/sets/promos'
+    | '/sets'
+    | '/cards/search/advanced'
+    | '/cards/search'
   id:
     | '__root__'
     | '/'
+    | '/sets'
     | '/cards/$card'
+    | '/sets/$set'
+    | '/sets/promos'
+    | '/sets/'
     | '/cards/search/advanced'
     | '/cards/search/'
   fileRoutesById: FileRoutesById
@@ -117,6 +219,7 @@ export interface FileRouteTypes {
 
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SetsRouteRoute: typeof SetsRouteRouteWithChildren
   CardsCardRoute: typeof CardsCardRoute
   CardsSearchAdvancedRoute: typeof CardsSearchAdvancedRoute
   CardsSearchIndexRoute: typeof CardsSearchIndexRoute
@@ -124,6 +227,7 @@ export interface RootRouteChildren {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SetsRouteRoute: SetsRouteRouteWithChildren,
   CardsCardRoute: CardsCardRoute,
   CardsSearchAdvancedRoute: CardsSearchAdvancedRoute,
   CardsSearchIndexRoute: CardsSearchIndexRoute,
@@ -140,6 +244,7 @@ export const routeTree = rootRoute
       "filePath": "__root.tsx",
       "children": [
         "/",
+        "/sets",
         "/cards/$card",
         "/cards/search/advanced",
         "/cards/search/"
@@ -148,8 +253,28 @@ export const routeTree = rootRoute
     "/": {
       "filePath": "index.tsx"
     },
+    "/sets": {
+      "filePath": "sets/route.tsx",
+      "children": [
+        "/sets/$set",
+        "/sets/promos",
+        "/sets/"
+      ]
+    },
     "/cards/$card": {
       "filePath": "cards/$card.tsx"
+    },
+    "/sets/$set": {
+      "filePath": "sets/$set.tsx",
+      "parent": "/sets"
+    },
+    "/sets/promos": {
+      "filePath": "sets/promos.tsx",
+      "parent": "/sets"
+    },
+    "/sets/": {
+      "filePath": "sets/index.tsx",
+      "parent": "/sets"
     },
     "/cards/search/advanced": {
       "filePath": "cards/search/advanced.tsx"

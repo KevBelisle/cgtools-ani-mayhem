@@ -16,10 +16,13 @@ export const DisplayContext = createContext<DisplayContextType>([
 ]);
 
 export function DisplayOptionProvider({
+  persistedStateKey = "DisplayContext",
   children,
-}: PropsWithChildren<unknown>) {
+}: PropsWithChildren<{
+  persistedStateKey?: string;
+}>) {
   const [displayOptionIndex, setDisplayOptionIndex] = usePersistedState<number>(
-    "DisplayContext",
+    persistedStateKey,
     0,
   );
 

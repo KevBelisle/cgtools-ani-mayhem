@@ -1,4 +1,5 @@
 import { SearchFilterType } from "@/components/search/types";
+import { cardSets, rarities } from "@/game-specific/card-sets";
 
 export const defaultSearchFilters: SearchFilterType = [
   {
@@ -18,14 +19,14 @@ export const defaultSearchFilters: SearchFilterType = [
     type: "multiselect",
     label: "Filter by card set",
     placeholder: "Select card sets",
-    options: ["Demo Set", "Set Zero", "Set One", "Set Two"],
+    options: cardSets,
   },
   {
     id: "Rarity",
     type: "multiselect",
     label: "Filter by card rarity",
     placeholder: "Select card rarity",
-    options: ["Common", "Uncommon", "Rare", "Ultra Rare", "Promotional"],
+    options: rarities,
   },
   {
     id: "Type",

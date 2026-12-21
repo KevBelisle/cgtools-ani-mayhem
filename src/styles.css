@@ -17,3 +17,18 @@ body {
 #app {
   overflow: auto;
 }
+
+@media print {
+  html,
+  body {
+    background: none;
+  }
+
+  #app {
+    overflow: visible;
+  }
+
+  [data-scope="toast"] {
+    display: none !important;
+  }
+}

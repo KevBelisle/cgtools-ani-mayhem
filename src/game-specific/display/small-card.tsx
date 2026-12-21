@@ -61,19 +61,23 @@ export const SmallCard = ({
 } & HTMLChakraProps<"div">) => {
   let backgroundColor: string;
   let borderColor: string;
+  let mutedTextColor: string;
 
   switch (card.BackColor) {
     case "purple":
       backgroundColor = "purple.950/80";
       borderColor = "purple.800";
+      mutedTextColor = "purple.300";
       break;
     case "green":
       backgroundColor = "green.950/80";
       borderColor = "green.800";
+      mutedTextColor = "green.300";
       break;
     case "red":
       backgroundColor = "red.950/80";
       borderColor = "red.800";
+      mutedTextColor = "red.300";
       break;
   }
 
@@ -150,9 +154,14 @@ export const SmallCard = ({
             </Text>
           )}
 
-          {card.Set && (
-            <Text fontSize="sm" color={borderColor} textAlign="right" mb={-2}>
-              {card.Set}
+          {(card.Set || card.Rarity) && (
+            <Text
+              fontSize="sm"
+              color={mutedTextColor}
+              textAlign="right"
+              mb={-2}
+            >
+              {[card.Set, card.Rarity].filter(Boolean).join(" · ")}
             </Text>
           )}
         </VStack>
